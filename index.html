@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Renan Suzano">
+<meta name="dcterms.date" content="2026-05-12">
 
 <title>Painel Político Municipal</title>
 <style>
@@ -168,6 +169,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#prefeito-módulo-1" id="toc-prefeito-módulo-1" class="nav-link" data-scroll-target="#prefeito-módulo-1">Prefeito (módulo 1)</a></li>
   <li><a href="#câmara-módulo-2" id="toc-câmara-módulo-2" class="nav-link" data-scroll-target="#câmara-módulo-2">Câmara (módulo 2)</a></li>
   <li><a href="#finanças-módulo-3" id="toc-finanças-módulo-3" class="nav-link" data-scroll-target="#finanças-módulo-3">Finanças (módulo 3)</a></li>
+  <li><a href="#emendas-parlamentares-módulo-4" id="toc-emendas-parlamentares-módulo-4" class="nav-link" data-scroll-target="#emendas-parlamentares-módulo-4">Emendas parlamentares (módulo 4)</a></li>
   <li><a href="#pendências" id="toc-pendências" class="nav-link" data-scroll-target="#pendências">Pendências</a></li>
   </ul></li>
   <li><a href="#como-reproduzir" id="toc-como-reproduzir" class="nav-link" data-scroll-target="#como-reproduzir">Como reproduzir</a></li>
@@ -201,7 +203,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Data de Publicação</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">17/11/2026</p>
+      <p class="date">05/12/2026</p>
     </div>
   </div>
   
@@ -223,7 +225,7 @@ Nota
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Versão preliminar, para discussão.</strong> Projeto pessoal e independente de Renan Suzano, doutorando em Ciência Política no IESP-UERJ e pesquisador do MAPE/IESP-UERJ. Não é um produto oficial do MAPE. O painel complementa o <a href="https://mape.org.br/dados/">mape_municipios</a> com as características políticas do prefeito, a composição da Câmara Municipal em cadeiras e as finanças municipais harmonizadas desde 2000.</p>
+<p><strong>Versão preliminar, para discussão.</strong> Projeto pessoal e independente de Renan Suzano, doutorando em Ciência Política no IESP-UERJ. <strong>Não é um projeto do MAPE</strong>: dialoga com o <a href="https://mape.org.br/dados/">mape_municipios</a>, usando as mesmas chaves e cobrindo o que ele não oferece (as características políticas do prefeito, a composição da Câmara Municipal em cadeiras, as finanças municipais harmonizadas desde 2000 e as emendas parlamentares). Nesta fase o painel usa só bases próprias; o cruzamento com as bases do MAPE fica para depois.</p>
 </div>
 </div>
 <div class="cell hidden">
@@ -576,7 +578,7 @@ Nota
 <p>Documento vivo: registrar aqui cada decisão tomada durante a construção.</p>
 <section id="escopo" class="level3">
 <h3 class="anchored" data-anchor-id="escopo">Escopo</h3>
-<p>O projeto cobre só o que o mape_municipios não oferece: variáveis políticas derivadas do prefeito, composição da Câmara em cadeiras e finanças de 2000 a 2012 harmonizadas com o SICONFI. Tudo o mais (convênios, MUNIC, saúde, educação, assistência) é lido do mape_municipios na análise.</p>
+<p>O projeto cobre só o que o mape_municipios não oferece: variáveis políticas derivadas do prefeito, composição da Câmara em cadeiras, finanças de 2000 a 2012 harmonizadas com o SICONFI e emendas parlamentares por município, com a divisão entre custeio e investimento. O projeto é pessoal e independente do MAPE: nesta fase usa só as bases que ele mesmo coleta. Os demais temas (convênios, MUNIC, saúde, educação, assistência) poderão ser cruzados com o mape_municipios numa etapa posterior, pelas chaves <code>cod_ibge</code> e <code>ano</code>.</p>
 </section>
 <section id="unidade-e-chaves" class="level3">
 <h3 class="anchored" data-anchor-id="unidade-e-chaves">Unidade e chaves</h3>
@@ -618,6 +620,18 @@ Nota
 <section id="câmara-módulo-2" class="level3">
 <h3 class="anchored" data-anchor-id="câmara-módulo-2">Câmara (módulo 2)</h3>
 <ul>
+<li>Fontes: <code>resultados_candidato</code> (vereadores com resultado “eleito”, “eleito por qp” ou “eleito por media”; a nomenclatura muda em 2012), <code>partidos</code> (coligações para prefeito) e <code>vagas</code> (conferência do número de cadeiras). Só eleições ordinárias; linhas duplicadas removidas.</li>
+<li>Legislatura: a eleição de <code>t</code> forma a Câmara de <code>t+1</code> a <code>t+4</code>. Ano 2000 (legislatura 1997-2000) fica sem dados.</li>
+<li>Coligação do prefeito: partidos com o mesmo <code>sequencial_coligacao</code> do partido vencedor no 1º turno. Partido isolado sem sequencial (2004 e 2008) forma coligação de um partido só. Em 2024, partidos de federação aparecem individualmente na coligação. Siglas cruzadas na forma normalizada (“PC do B” = “PCDOB”).</li>
+<li>Dados de coligação de 2000 estão muito incompletos na Base dos Dados (993 linhas, contra cerca de 54 mil em 2004): variáveis de coligação ficam NA no mandato 2001-2004.</li>
+<li>Relação prefeito × Câmara calculada por ano, com o prefeito em exercício (inclui quem assumiu por suplementar, com a coligação da suplementar).</li>
+<li>Oposição = 1 − cadeiras da coligação do prefeito. Partidos que aderem à base depois da eleição não são captados.</li>
+<li>Lacunas da Base dos Dados (ficam NA, verificadas em nov/2026):
+<ul>
+<li>a tabela <code>partidos</code> não traz eleições suplementares: nos anos em que governa um prefeito eleito em suplementar, as variáveis de coligação, base e oposição ficam NA (a parcela de cadeiras do partido do prefeito é calculada normalmente);</li>
+<li>em 2008 (56 pleitos) e 2012 (118 pleitos), o partido vencedor não aparece na tabela <code>partidos</code> do município (13 municípios estão ausentes da tabela; nos demais, falta só o partido);</li>
+<li>55 municípios não têm nenhum registro de vereador em 2024, concentrados na BA (17), PE (8), PA (7) e MA (6); nenhum no RJ.</li>
+</ul></li>
 <li>Composição na eleição, sem migração partidária posterior.</li>
 <li>Número efetivo de partidos: Laakso e Taagepera (1979).</li>
 <li>Renovação: a identificação do mesmo vereador entre eleições é o ponto frágil (CPF ou título quando disponível; senão, nome + município com checagem manual de uma amostra).</li>
@@ -627,9 +641,31 @@ Nota
 <section id="finanças-módulo-3" class="level3">
 <h3 class="anchored" data-anchor-id="finanças-módulo-3">Finanças (módulo 3)</h3>
 <ul>
-<li>Quebra de série em 2013 com o SICONFI/PCASP: correspondência de contas documentada em <code>data/external/correspondencia_contas.csv</code> e teste da descontinuidade (2011-2014).</li>
-<li>Valores em reais correntes e deflacionados pelo IPCA.</li>
-<li>Municípios sem declaração no ano ficam <code>NA</code>, com flag, e não viram zero.</li>
+<li>Fonte: <code>br_me_siconfi</code> (Base dos Dados), que já harmoniza o FINBRA (até 2012) e o SICONFI (2013 em diante) na coluna <code>id_conta_bd</code>. Não foi preciso montar tabela de correspondência própria: as contas usadas têm o mesmo código antes e depois de 2013 (conferido no Rio de Janeiro, 2012 × 2013).</li>
+<li>Receitas: estágio “Receitas Brutas Realizadas” (receita bruta). As deduções mudam de lugar em 2013 (de linha dentro da receita para estágio próprio), por isso não são descontadas.</li>
+<li>FPM: código <code>1.1.7.1.1.51</code>. Até 2012 vem só o total (<code>.00.00</code>); de 2013 a 2021 vem em partes (cota mensal e cotas extras de 1%); desde 2022, total e partes. Regra: usa o total quando existe; senão, soma as partes.</li>
+<li>Despesas: estágio “Despesas Empenhadas”, o único disponível antes de 2013. Por natureza: pessoal (2.3.1) e investimentos (2.4.4); despesa total = correntes (2.3.0) + capital (2.4.0). Por função: 3.01 a 3.28; o total por função é a soma das funções (a linha 3.00.000 some em 2013).</li>
+<li>Função sem registro num ano em que o município declarou outras funções vale zero. Município sem declaração fica NA (<code>flag_sem_declaracao</code>).</li>
+<li>Deflação: IPCA (pacote deflateBR), julho de cada ano como referência, valores em reais de dezembro de 2024.</li>
+<li>Outliers: receita corrente per capita fora de [0,2; 5] × a mediana do ano (<code>flag_outlier</code>); não são removidos, só marcados.</li>
+<li>Em 2002-2003 a Base dos Dados traz as despesas por função sem <code>id_conta_bd</code>, só com o nome da função; o nome é traduzido para o código (Saúde → 3.10 etc.), e essas linhas só são usadas em município-ano sem linhas codificadas. A classificação funcional atual (Portaria 42/1999) passou a valer para os municípios em 2002. Em 2000-2001 os registros seguem a classificação anterior (funções agregadas como “Saúde e Saneamento” e “Educação e Cultura”), não comparável: as variáveis de despesa por função ficam NA nesses dois anos; receitas, pessoal e investimento valem para todo o período.</li>
+<li>Teste da quebra de 2013: as medianas de receita e despesa por função variam de 2012 para 2013 no mesmo ritmo dos outros anos. Pessoal (+4,7 p.p.) e investimento (−4,2 p.p.) variam mais, mas 2013 é o primeiro ano de mandato, e 2009 mostra o mesmo padrão (+4,8 e −4,3): é ciclo político-orçamentário, não quebra contábil.</li>
+</ul>
+</section>
+<section id="emendas-parlamentares-módulo-4" class="level3">
+<h3 class="anchored" data-anchor-id="emendas-parlamentares-módulo-4">Emendas parlamentares (módulo 4)</h3>
+<ul>
+<li>Fonte: Portal da Transparência (CGU), arquivo “Emendas parlamentares por Documentos de Despesa” (atualização diária). Download manual dos arquivos anuais para <code>data/raw/emendas/</code>. Dicionário: https://portaldatransparencia.gov.br/dicionario-de-dados/emendas-parlamentares-por-documento</li>
+<li>Por que este arquivo e não o “Emendas parlamentares” (por emenda): só o arquivo por documento traz o grupo de despesa, a modalidade de aplicação e o código IBGE do município de aplicação do recurso. O arquivo por emenda não tem o grupo de despesa (conferido no dicionário em dez/2026).</li>
+<li>Valor usado: <strong>valor pago</strong> nos documentos da fase “Pagamento”. O ano é o da data do documento (quando o recurso sai da União), não o ano da emenda. Empenhos não são somados, para não contar o mesmo recurso duas vezes.</li>
+<li>Município: “Código IBGE do Município de Aplicação do Recurso”. Recursos sem município (localidade estadual, regional ou nacional) ficam fora do painel; o valor excluído por ano é registrado em <code>output/diagnostico_emendas.txt</code>. O município de aplicação pode diferir do município do favorecido (ex.: pagamento a um fundo estadual aplicado num município).</li>
+<li>Custeio × investimento: pelo código do grupo de despesa. Grupo 3 (outras despesas correntes) = custeio; grupo 4 (investimentos) = investimento; grupos 1, 2, 5 e 6 = outro.</li>
+<li>Tipo de emenda: classificado por texto a partir do campo “Tipo de Emenda” (individual — transferência especial; individual — finalidade definida; bancada; comissão; relator). Conferir no diagnóstico os rótulos distintos do Portal a cada nova carga.</li>
+<li>Regra relevante para a interpretação: nas transferências especiais (“emendas Pix”, EC 105/2019, a partir de 2020), ao menos 70% devem ir para despesas de capital.</li>
+<li>Cobertura: a partir dos anos disponíveis no Portal (emendas individuais impositivas desde 2015; transferências especiais desde 2020; comissão e relator nos anos em que existiram). Não cobre 2000-2014.</li>
+<li>Valores em reais correntes (<code>_corr</code>), constantes de dez/2024 pelo IPCA (<code>_def</code>) e per capita constantes (<code>_pc</code>), como no módulo 3.</li>
+<li>Complemento: o perfil geral de gasto do município (despesa corrente × de capital, investimento) já está no módulo 3, desde 2000. O módulo 4 mostra só a parte que chega por emendas.</li>
+<li>Pendente: partido dos autores (Câmara dos Deputados e Senado) para medir o alinhamento entre prefeito e parlamentares; conferir se o mape_municipios já traz emendas, para não duplicar.</li>
 </ul>
 </section>
 <section id="pendências" class="level3">
