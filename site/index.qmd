@@ -7,7 +7,7 @@ date-format: "DD/MM/YYYY"
 ---
 
 ::: {.callout-note}
-**Versão preliminar, para discussão.** Projeto pessoal e independente de Renan Suzano, doutorando em Ciência Política no IESP-UERJ e pesquisador do MAPE/IESP-UERJ. Não é um produto oficial do MAPE. O painel complementa o [mape_municipios](https://mape.org.br/dados/) com as características políticas do prefeito, a composição da Câmara Municipal em cadeiras e as finanças municipais harmonizadas desde 2000.
+**Versão preliminar, para discussão.** Projeto pessoal e independente de Renan Suzano, doutorando em Ciência Política no IESP-UERJ. **Não é um projeto do MAPE**: dialoga com o [mape_municipios](https://mape.org.br/dados/), usando as mesmas chaves e cobrindo o que ele não oferece (as características políticas do prefeito, a composição da Câmara Municipal em cadeiras, as finanças municipais harmonizadas desde 2000 e as emendas parlamentares). Nesta fase o painel usa só bases próprias; o cruzamento com as bases do MAPE fica para depois.
 :::
 
 ```{ojs}

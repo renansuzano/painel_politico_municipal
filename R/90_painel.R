@@ -1,5 +1,6 @@
 # 90_painel.R — junção dos módulos em painel município × ano -----------------
 # Entradas: data/processed/{prefeitos, camara, financas}.parquet
+#           data/processed/emendas.parquet (opcional; módulo 4)
 # Saídas:
 #   output/painel_politico_municipal.parquet
 #   output/painel_politico_municipal.csv.gz
@@ -12,6 +13,11 @@ anos <- 2000:2028
 prefeitos <- read_parquet(file.path(dir_processed, "prefeitos.parquet"))
 camara    <- read_parquet(file.path(dir_processed, "camara.parquet"))
 financas  <- read_parquet(file.path(dir_processed, "financas.parquet"))
+
+# Módulo 4 é opcional: depende do download manual dos arquivos do Portal
+arq_emendas <- file.path(dir_processed, "emendas.parquet")
+emendas <- if (file.exists(arq_emendas)) read_parquet(arq_emendas) else NULL
+if (is.null(emendas)) message("emendas.parquet não encontrado: painel sai sem o módulo 4.")
 
 # Grade: todos os municípios que aparecem em algum módulo × anos.
 # O município entra a partir do primeiro ano em que aparece com dado em algum
@@ -30,6 +36,16 @@ painel <- tidyr::expand_grid(cod_ibge = primeiro_ano$cod_ibge, ano = anos) |>
   left_join(prefeitos, by = c("cod_ibge", "ano")) |>
   left_join(camara,    by = c("cod_ibge", "ano")) |>
   left_join(financas,  by = c("cod_ibge", "ano"))
+if (!is.null(emendas)) {
+  # Nos anos cobertos pelo módulo 4, município sem linha = não recebeu emenda (0).
+  # Percentuais ficam NA (não há total para dividir); fora desses anos, tudo NA.
+  anos_emendas <- range(emendas$ano)
+  cols_zero <- setdiff(names(emendas), c("cod_ibge", "ano", grep("_pct_", names(emendas), value = TRUE)))
+  painel <- painel |>
+    left_join(emendas, by = c("cod_ibge", "ano")) |>
+    mutate(across(all_of(cols_zero),
+                  ~ replace(.x, is.na(.x) & between(ano, anos_emendas[1], anos_emendas[2]), 0)))
+}
 
 # Preenche a UF de linhas sem prefeito identificado
 uf <- painel |> filter(!is.na(sigla_uf)) |> distinct(cod_ibge, sigla_uf)

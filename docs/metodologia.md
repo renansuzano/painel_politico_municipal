@@ -3,7 +3,7 @@
 Documento vivo: registrar aqui cada decisão tomada durante a construção.
 
 ## Escopo
-O projeto cobre só o que o mape_municipios não oferece: variáveis políticas derivadas do prefeito, composição da Câmara em cadeiras e finanças de 2000 a 2012 harmonizadas com o SICONFI. Tudo o mais (convênios, MUNIC, saúde, educação, assistência) é lido do mape_municipios na análise.
+O projeto cobre só o que o mape_municipios não oferece: variáveis políticas derivadas do prefeito, composição da Câmara em cadeiras, finanças de 2000 a 2012 harmonizadas com o SICONFI e emendas parlamentares por município, com a divisão entre custeio e investimento. O projeto é pessoal e independente do MAPE: nesta fase usa só as bases que ele mesmo coleta. Os demais temas (convênios, MUNIC, saúde, educação, assistência) poderão ser cruzados com o mape_municipios numa etapa posterior, pelas chaves `cod_ibge` e `ano`.
 
 ## Unidade e chaves
 - Unidade: município (`cod_ibge`, 7 dígitos) × ano civil.
@@ -37,15 +37,45 @@ O projeto cobre só o que o mape_municipios não oferece: variáveis políticas 
 - Alinhamento: calculado por ano, porque presidente e governador mudam no meio do mandato municipal (posse em janeiro de 2003, 2007, 2011...).
 
 ## Câmara (módulo 2)
+- Fontes: `resultados_candidato` (vereadores com resultado "eleito", "eleito por qp" ou "eleito por media"; a nomenclatura muda em 2012), `partidos` (coligações para prefeito) e `vagas` (conferência do número de cadeiras). Só eleições ordinárias; linhas duplicadas removidas.
+- Legislatura: a eleição de `t` forma a Câmara de `t+1` a `t+4`. Ano 2000 (legislatura 1997-2000) fica sem dados.
+- Coligação do prefeito: partidos com o mesmo `sequencial_coligacao` do partido vencedor no 1º turno. Partido isolado sem sequencial (2004 e 2008) forma coligação de um partido só. Em 2024, partidos de federação aparecem individualmente na coligação. Siglas cruzadas na forma normalizada ("PC do B" = "PCDOB").
+- Dados de coligação de 2000 estão muito incompletos na Base dos Dados (993 linhas, contra cerca de 54 mil em 2004): variáveis de coligação ficam NA no mandato 2001-2004.
+- Relação prefeito × Câmara calculada por ano, com o prefeito em exercício (inclui quem assumiu por suplementar, com a coligação da suplementar).
+- Oposição = 1 − cadeiras da coligação do prefeito. Partidos que aderem à base depois da eleição não são captados.
+- Lacunas da Base dos Dados (ficam NA, verificadas em nov/2026):
+  - a tabela `partidos` não traz eleições suplementares: nos anos em que governa um prefeito eleito em suplementar, as variáveis de coligação, base e oposição ficam NA (a parcela de cadeiras do partido do prefeito é calculada normalmente);
+  - em 2008 (56 pleitos) e 2012 (118 pleitos), o partido vencedor não aparece na tabela `partidos` do município (13 municípios estão ausentes da tabela; nos demais, falta só o partido);
+  - 55 municípios não têm nenhum registro de vereador em 2024, concentrados na BA (17), PE (8), PA (7) e MA (6); nenhum no RJ.
 - Composição na eleição, sem migração partidária posterior.
 - Número efetivo de partidos: Laakso e Taagepera (1979).
 - Renovação: a identificação do mesmo vereador entre eleições é o ponto frágil (CPF ou título quando disponível; senão, nome + município com checagem manual de uma amostra).
 - O tamanho das Câmaras mudou por regra legal (Resolução TSE de 2004 e EC 58/2009); controlar por `n_cadeiras`.
 
 ## Finanças (módulo 3)
-- Quebra de série em 2013 com o SICONFI/PCASP: correspondência de contas documentada em `data/external/correspondencia_contas.csv` e teste da descontinuidade (2011-2014).
-- Valores em reais correntes e deflacionados pelo IPCA.
-- Municípios sem declaração no ano ficam `NA`, com flag, e não viram zero.
+- Fonte: `br_me_siconfi` (Base dos Dados), que já harmoniza o FINBRA (até 2012) e o SICONFI (2013 em diante) na coluna `id_conta_bd`. Não foi preciso montar tabela de correspondência própria: as contas usadas têm o mesmo código antes e depois de 2013 (conferido no Rio de Janeiro, 2012 × 2013).
+- Receitas: estágio "Receitas Brutas Realizadas" (receita bruta). As deduções mudam de lugar em 2013 (de linha dentro da receita para estágio próprio), por isso não são descontadas.
+- FPM: código `1.1.7.1.1.51`. Até 2012 vem só o total (`.00.00`); de 2013 a 2021 vem em partes (cota mensal e cotas extras de 1%); desde 2022, total e partes. Regra: usa o total quando existe; senão, soma as partes.
+- Despesas: estágio "Despesas Empenhadas", o único disponível antes de 2013. Por natureza: pessoal (2.3.1) e investimentos (2.4.4); despesa total = correntes (2.3.0) + capital (2.4.0). Por função: 3.01 a 3.28; o total por função é a soma das funções (a linha 3.00.000 some em 2013).
+- Função sem registro num ano em que o município declarou outras funções vale zero. Município sem declaração fica NA (`flag_sem_declaracao`).
+- Deflação: IPCA (pacote deflateBR), julho de cada ano como referência, valores em reais de dezembro de 2024.
+- Outliers: receita corrente per capita fora de [0,2; 5] × a mediana do ano (`flag_outlier`); não são removidos, só marcados.
+- Em 2002-2003 a Base dos Dados traz as despesas por função sem `id_conta_bd`, só com o nome da função; o nome é traduzido para o código (Saúde → 3.10 etc.), e essas linhas só são usadas em município-ano sem linhas codificadas. A classificação funcional atual (Portaria 42/1999) passou a valer para os municípios em 2002. Em 2000-2001 os registros seguem a classificação anterior (funções agregadas como "Saúde e Saneamento" e "Educação e Cultura"), não comparável: as variáveis de despesa por função ficam NA nesses dois anos; receitas, pessoal e investimento valem para todo o período.
+- Teste da quebra de 2013: as medianas de receita e despesa por função variam de 2012 para 2013 no mesmo ritmo dos outros anos. Pessoal (+4,7 p.p.) e investimento (−4,2 p.p.) variam mais, mas 2013 é o primeiro ano de mandato, e 2009 mostra o mesmo padrão (+4,8 e −4,3): é ciclo político-orçamentário, não quebra contábil.
+
+
+## Emendas parlamentares (módulo 4)
+- Fonte: Portal da Transparência (CGU), arquivo "Emendas parlamentares por Documentos de Despesa" (atualização diária). Download manual dos arquivos anuais para `data/raw/emendas/`. Dicionário: https://portaldatransparencia.gov.br/dicionario-de-dados/emendas-parlamentares-por-documento
+- Por que este arquivo e não o "Emendas parlamentares" (por emenda): só o arquivo por documento traz o grupo de despesa, a modalidade de aplicação e o código IBGE do município de aplicação do recurso. O arquivo por emenda não tem o grupo de despesa (conferido no dicionário em dez/2026).
+- Valor usado: **valor pago** nos documentos da fase "Pagamento". O ano é o da data do documento (quando o recurso sai da União), não o ano da emenda. Empenhos não são somados, para não contar o mesmo recurso duas vezes.
+- Município: "Código IBGE do Município de Aplicação do Recurso". Recursos sem município (localidade estadual, regional ou nacional) ficam fora do painel; o valor excluído por ano é registrado em `output/diagnostico_emendas.txt`. O município de aplicação pode diferir do município do favorecido (ex.: pagamento a um fundo estadual aplicado num município).
+- Custeio × investimento: pelo código do grupo de despesa. Grupo 3 (outras despesas correntes) = custeio; grupo 4 (investimentos) = investimento; grupos 1, 2, 5 e 6 = outro.
+- Tipo de emenda: classificado por texto a partir do campo "Tipo de Emenda" (individual — transferência especial; individual — finalidade definida; bancada; comissão; relator). Conferir no diagnóstico os rótulos distintos do Portal a cada nova carga.
+- Regra relevante para a interpretação: nas transferências especiais ("emendas Pix", EC 105/2019, a partir de 2020), ao menos 70% devem ir para despesas de capital.
+- Cobertura: a partir dos anos disponíveis no Portal (emendas individuais impositivas desde 2015; transferências especiais desde 2020; comissão e relator nos anos em que existiram). Não cobre 2000-2014.
+- Valores em reais correntes (`_corr`), constantes de dez/2024 pelo IPCA (`_def`) e per capita constantes (`_pc`), como no módulo 3.
+- Complemento: o perfil geral de gasto do município (despesa corrente × de capital, investimento) já está no módulo 3, desde 2000. O módulo 4 mostra só a parte que chega por emendas.
+- Pendente: partido dos autores (Câmara dos Deputados e Senado) para medir o alinhamento entre prefeito e parlamentares; conferir se o mape_municipios já traz emendas, para não duplicar.
 
 ## Pendências
 - [ ] Confirmar no dicionário do mape_municipios que as variáveis dos módulos 1 e 2 não existem lá

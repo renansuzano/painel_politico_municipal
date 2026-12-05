@@ -32,3 +32,6 @@ site/.quarto/
 # Site (gerado pelo Quarto; publicado no ramo gh-pages)
 site/_site/
 site/dados/
+/casos.html
+/casos_files/
+/casos.pdf
